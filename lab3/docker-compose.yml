@@ -1,0 +1,239 @@
+version: '3.8'
+
+services:
+  # PostgreSQL для Users Service
+  users-db:
+    image: postgres:15-alpine
+    container_name: users-db
+    environment:
+      POSTGRES_DB: users_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5442:5432"
+    volumes:
+      - users-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL для Grades Service REST
+  grades-rest-db:
+    image: postgres:15-alpine
+    container_name: grades-rest-db
+    environment:
+      POSTGRES_DB: grades_rest_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5443:5432"
+    volumes:
+      - grades-rest-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL для Grades Service Event
+  grades-event-db:
+    image: postgres:15-alpine
+    container_name: grades-event-db
+    environment:
+      POSTGRES_DB: grades_event_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5444:5432"
+    volumes:
+      - grades-event-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RabbitMQ - Система черг повідомлень
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # AMQP протокол
+      - "15672:15672" # Management UI
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Message Broker (Go implementation from Lab2) - залишаємо для сумісності
+  message-broker:
+    build: ./message-broker
+    container_name: message-broker
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Jaeger for OpenTelemetry tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    ports:
+      - "16686:16686"  # UI
+      - "4318:4318"    # OTLP HTTP
+      - "14268:14268"  # Jaeger collector
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - app-network
+
+  # Users Service (Go)
+  users-service:
+    build: ./services/users-service
+    container_name: users-service
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+      - DB_HOST=users-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=users_db
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production-12345
+      - JAEGER_ENDPOINT=jaeger:4318
+      - SERVICE_NAME=users-service
+    depends_on:
+      users-db:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    networks:
+      - app-network
+
+  # Grades Service REST (Go, Classical approach)
+  grades-service-rest:
+    build: ./services/grades-service-rest
+    container_name: grades-service-rest
+    ports:
+      - "8002:8002"
+    environment:
+      - PORT=8002
+      - DB_HOST=grades-rest-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=grades_rest_db
+      - USERS_SERVICE_URL=http://users-service:8001
+      - JAEGER_ENDPOINT=jaeger:4318
+      - SERVICE_NAME=grades-service-rest
+    depends_on:
+      grades-rest-db:
+        condition: service_healthy
+      users-service:
+        condition: service_started
+      jaeger:
+        condition: service_started
+    networks:
+      - app-network
+
+  # Grades Service Event-Driven (Go) - з RabbitMQ
+  grades-service-event:
+    build: ./services/grades-service-event
+    container_name: grades-service-event
+    ports:
+      - "8003:8003"
+    environment:
+      - PORT=8003
+      - DB_HOST=grades-event-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=grades_event_db
+      - BROKER_URL=http://message-broker:8080
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - JAEGER_ENDPOINT=jaeger:4318
+      - SERVICE_NAME=grades-service-event
+    depends_on:
+      grades-event-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      message-broker:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    networks:
+      - app-network
+
+  # Notification Service (Go, Event-driven consumer) - з RabbitMQ
+  notification-service:
+    build: ./services/notification-service
+    container_name: notification-service
+    ports:
+      - "8004:8004"
+    environment:
+      - PORT=8004
+      - BROKER_URL=http://message-broker:8080
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - JAEGER_ENDPOINT=jaeger:4318
+      - SERVICE_NAME=notification-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      message-broker:
+        condition: service_started
+      jaeger:
+        condition: service_started
+    networks:
+      - app-network
+
+  # Frontend Angular
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - users-service
+      - grades-service-rest
+      - grades-service-event
+    networks:
+      - app-network
+
+volumes:
+  users-db-data:
+  grades-rest-db-data:
+  grades-event-db-data:
+  rabbitmq-data:
+
+networks:
+  app-network:
+    driver: bridge

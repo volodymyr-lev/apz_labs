@@ -1,0 +1,44 @@
+﻿version: "3.8"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # web-інтерфейс
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+
+
+  producer:
+    build: ./go-producer
+    container_name: go-producer
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+
+
+  consumer:
+    build: ./go-consumer
+    container_name: go-consumer
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+    # якщо хочеш бачити файл з хоста:
+    # volumes:
+    #   - ./data:/app/data
+
+
+  logger:
+    build: ./go-logger
+    container_name: go-logger
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./processed_grades.txt:/app/processed_grades.txt

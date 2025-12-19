@@ -1,0 +1,84 @@
+EVENT ID: 3a5651cf-2788-4a6d-9ce4-eaebdb7c1e86
+STUDENT: Petro
+SUBJECT: physics
+GRADE: 5
+TIME: 2025-11-26T07:13:26Z
+-------------------------------
+EVENT ID: 25d3b3b8-815e-4fa1-9f84-938a293ad3c0
+STUDENT: Natalia
+SUBJECT: english
+GRADE: 2
+TIME: 2025-11-26T07:13:29Z
+-------------------------------
+EVENT ID: 0ed83485-0400-404e-af84-b8bc22a7046e
+STUDENT: Natalia
+SUBJECT: physics
+GRADE: 9
+TIME: 2025-11-26T07:13:32Z
+-------------------------------
+EVENT ID: 357e6a1b-28a7-4a18-bce4-3c88803c036b
+STUDENT: Olena
+SUBJECT: history
+GRADE: 5
+TIME: 2025-11-26T07:13:35Z
+-------------------------------
+EVENT ID: d7dc1e28-38cd-414c-94e3-b0d186ac691d
+STUDENT: Misha
+SUBJECT: math
+GRADE: 10
+TIME: 2025-11-26T07:13:38Z
+-------------------------------
+EVENT ID: bbb69104-ddb1-48f3-bbe1-bb439b211f08
+STUDENT: Petro
+SUBJECT: english
+GRADE: 2
+TIME: 2025-11-26T07:13:41Z
+-------------------------------
+EVENT ID: 1efb44bf-6f9d-4c20-82a9-9ff39b33f703
+STUDENT: Misha
+SUBJECT: math
+GRADE: 10
+TIME: 2025-11-26T07:13:44Z
+-------------------------------
+EVENT ID: f157b01e-c048-4c52-9a56-24a96938dbeb
+STUDENT: Natalia
+SUBJECT: english
+GRADE: 10
+TIME: 2025-11-26T07:13:47Z
+-------------------------------
+EVENT ID: 379decd4-155b-4099-91c6-ab6df409915f
+STUDENT: Misha
+SUBJECT: history
+GRADE: 7
+TIME: 2025-11-26T07:13:50Z
+-------------------------------
+EVENT ID: f192f8b3-d2ee-4267-8603-683e1a946445
+STUDENT: Petro
+SUBJECT: history
+GRADE: 6
+TIME: 2025-11-26T07:13:53Z
+-------------------------------
+EVENT ID: 90dec169-75d5-4afc-908f-fc24449e2f26
+STUDENT: Andriy
+SUBJECT: physics
+GRADE: 3
+TIME: 2025-11-26T07:13:56Z
+-------------------------------
+EVENT ID: 3b9d3312-91e0-4fc7-907f-3358268d7900
+STUDENT: Andriy
+SUBJECT: history
+GRADE: 10
+TIME: 2025-11-26T07:13:59Z
+-------------------------------
+EVENT ID: e5dc79b1-658e-4524-a6de-671b37d3252e
+STUDENT: Ivan
+SUBJECT: physics
+GRADE: 3
+TIME: 2025-11-26T07:14:02Z
+-------------------------------
+EVENT ID: f6813fec-2570-41e5-9886-2ac7d5db5833
+STUDENT: Andriy
+SUBJECT: physics
+GRADE: 10
+TIME: 2025-11-26T07:14:05Z
+-------------------------------
